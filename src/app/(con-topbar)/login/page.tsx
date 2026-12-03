@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { login } from "./actions";
 import { LoginButton } from "./submit-button";
 
@@ -41,6 +42,12 @@ export default async function LoginPage({
           </label>
           <LoginButton />
         </form>
+
+        <p className="mt-4 text-sm text-center">
+          <Link href="/recuperar" className="text-blue-700 hover:underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </p>
       </div>
     </main>
   );

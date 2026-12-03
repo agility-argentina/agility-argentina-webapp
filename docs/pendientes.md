@@ -17,13 +17,20 @@ Pro (~US$25/mes) es caro para la federación; lo que lo justificaba se resuelve 
 Vercel Hobby es solo para uso no comercial: si el sitio empieza a cobrar algo
 (inscripciones, aranceles), revisar si corresponde Vercel Pro.
 
-## Cuando esté el dominio
+## Dominio
 
-- Comprar el dominio en nic.ar (en pesos; los revendedores cobran mucho más).
+Hecho (02/12/2026): `agilityargentina.com.ar` comprado en nic.ar (vence 21/11/2027),
+delegado a Vercel DNS (`ns1/ns2.vercel-dns.com`). La dirección principal es
+`https://www.agilityargentina.com.ar`; la que no tiene www redirige a esa. La Site
+URL de Supabase Auth apunta a la de www, y las Redirect URLs incluyen las dos
+direcciones y `http://localhost:3000/**`.
+
+Falta:
+
 - Mails con Resend (free: 3.000/mes, 100/día) para el botón "Enviar recordatorio
   a los clubes involucrados" del modal de vacunas por vencer, que hoy no envía nada.
-- Cambiar la Site URL de Supabase Auth (Authentication → URL Configuration), que
-  hoy apunta a localhost, y armar el flujo de "olvidé mi contraseña".
+  Los registros DNS que pida Resend se cargan en Vercel (Settings → Domains).
+- Armar el flujo de "olvidé mi contraseña".
 
 ## App
 

@@ -12,7 +12,9 @@ export async function middleware(request: NextRequest) {
     if (!desbloqueado && path !== "/acceso-restringido") {
       const url = request.nextUrl.clone();
       url.pathname = "/acceso-restringido";
-      url.search = `?next=${encodeURIComponent(path)}`;
+      // Conservar la query (ej. el token_hash de /auth/confirm) para que un
+      // link de mail siga funcionando después de ingresar el PIN.
+      url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
       return NextResponse.redirect(url);
     }
   }
