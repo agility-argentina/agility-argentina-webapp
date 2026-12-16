@@ -26,8 +26,8 @@ export function DirectorioClubes({
           <h2 className="font-display text-[34px] leading-tight text-blue-900 font-semibold">
             Clubes y grupos homologados
           </h2>
-          <p className="mt-2 text-[15px] text-slate-600 max-w-[62ch]">
-            Entrenan, organizan fechas y validan la documentación de sus duplas. Elegí una región para verlos.
+          <p className="mt-2 text-[15px] text-slate-600">
+            Conocé a quienes formamos el agility argentino.
           </p>
         </div>
         <p className="text-[13px] text-slate-500 tabular">
@@ -69,36 +69,29 @@ export function DirectorioClubes({
           homologación.
         </p>
       ) : (
-        <div className="mt-8 divide-y divide-slate-200 border-t border-slate-200">
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visibles.map((club) => (
-            <article key={club.id} className="py-5 grid sm:grid-cols-[1fr_auto] gap-4 items-start">
-              <div>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="text-[17px] text-blue-900 font-semibold">{club.nombre}</h3>
-                  <span className="text-[12px] text-slate-500">{club.regiones.join(" · ")}</span>
-                </div>
-                {club.instagram && (
-                  <p className="mt-1 text-[13.5px]">
-                    <a
-                      href={`https://www.instagram.com/${club.instagram}/`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Instagram de ${club.nombre}: @${club.instagram}`}
-                      className="foco text-blue-700 hover:underline font-semibold"
-                    >
-                      @{club.instagram}
-                    </a>
-                  </p>
-                )}
-              </div>
-              <div className="sm:text-right">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-emerald-700 font-semibold">
-                  Homologación activa
-                </span>
-              </div>
-            </article>
+            <li
+              key={club.id}
+              className="relative flex flex-col rounded-lg border border-slate-200 bg-white p-5 transition-colors has-[a:hover]:border-blue-600"
+            >
+              <p className="text-[12px] text-slate-500">{club.regiones.join(" · ")}</p>
+              <h3 className="mt-1 text-[17px] leading-snug text-blue-900 font-semibold">{club.nombre}</h3>
+              {club.instagram && (
+                // El after estira el link para que se pueda tocar todo el panel.
+                <a
+                  href={`https://www.instagram.com/${club.instagram}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram de ${club.nombre}: @${club.instagram}`}
+                  className="foco mt-auto pt-4 text-[13.5px] text-blue-700 hover:underline font-semibold break-all after:absolute after:inset-0 after:rounded-lg"
+                >
+                  @{club.instagram}
+                </a>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

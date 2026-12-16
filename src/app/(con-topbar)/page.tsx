@@ -232,7 +232,7 @@ export default async function Home() {
         <div className="max-w-[1180px] mx-auto px-5 lg:px-8 py-14 lg:py-20">
           <div className="grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16">
             <div>
-              <h2 className="font-display text-[34px] leading-tight text-blue-900 font-semibold">Calendario 2026</h2>
+              <h2 className="font-display text-[34px] leading-tight text-blue-900 font-semibold">Calendario 2027</h2>
               <p className="mt-2 text-[15px] text-slate-600">Fechas puntuables para el ranking nacional.</p>
               <p className="mt-8 py-10 text-center text-[14px] text-slate-500 border border-dashed border-slate-300 rounded-lg">
                 Todavía no hay fechas cargadas. Se van a publicar acá apenas estén confirmadas.
