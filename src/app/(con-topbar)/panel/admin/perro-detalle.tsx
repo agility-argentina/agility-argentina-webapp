@@ -131,7 +131,7 @@ export function PerroDetalle({ perro, onClose }: { perro: PerroFila; onClose: ()
 
             <Seccion titulo="Club">
               <Dato etiqueta="Club" valor={perro.club} />
-              <Dato etiqueta="Región" valor={perro.region} />
+              <Dato etiqueta="Región" valor={perro.regiones.join(", ") || "—"} />
             </Seccion>
 
             <Seccion titulo="Libreta sanitaria">

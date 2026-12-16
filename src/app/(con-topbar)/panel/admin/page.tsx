@@ -5,6 +5,7 @@ import { VacunasPorVencer, type VacunaPorVencer } from "./vacunas-por-vencer";
 import { PedidosNumero, type PedidoNumero } from "./pedidos-numero";
 import { PendientesTabs } from "./pendientes-tabs";
 import { ordenNreg } from "@/lib/orden-nreg";
+import { nombresRegiones } from "@/lib/regiones";
 
 export default async function PanelAdminPage() {
   const supabase = await createClient();
@@ -17,7 +18,7 @@ export default async function PanelAdminPage() {
   const clubes = (clubesData ?? []).map((c) => ({
     id: c.id,
     nombre: c.nombre,
-    region: (c.regiones as unknown as { nombre: string } | null)?.nombre ?? "",
+    regiones: nombresRegiones(c.regiones),
   }));
 
   const { data: duplasData } = await supabase
@@ -79,7 +80,7 @@ export default async function PanelAdminPage() {
       grado: d.grado,
       tamano: d.tamano,
       club: clubPorId.get(d.club_id)?.nombre ?? "—",
-      region: clubPorId.get(d.club_id)?.region ?? "—",
+      region: clubPorId.get(d.club_id)?.regiones.join(", ") || "—",
       enviada_en: d.libreta?.enviada_en ?? null,
       archivo_path: d.libreta?.archivo_path ?? null,
     }))
@@ -89,7 +90,7 @@ export default async function PanelAdminPage() {
     id: d.id,
     nreg: d.nreg,
     club: clubPorId.get(d.club_id)?.nombre ?? "—",
-    region: clubPorId.get(d.club_id)?.region ?? "—",
+    regiones: clubPorId.get(d.club_id)?.regiones ?? [],
     perro_nombre: d.perro_nombre,
     guia_nombre: d.guia_nombre,
     grado: d.grado,
@@ -104,7 +105,7 @@ export default async function PanelAdminPage() {
     libreta: d.libreta,
   }));
 
-  const regionesUnicas = [...new Set(clubes.map((c) => c.region))].sort();
+  const regionesUnicas = [...new Set(clubes.flatMap((c) => c.regiones))].sort();
 
   const totalDuplas = duplas.length;
   const pendientes = solicitudes.length;

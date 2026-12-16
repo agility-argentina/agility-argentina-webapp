@@ -30,7 +30,9 @@ Falta:
 - Mails con Resend (free: 3.000/mes, 100/día) para el botón "Enviar recordatorio
   a los clubes involucrados" del modal de vacunas por vencer, que hoy no envía nada.
   Los registros DNS que pida Resend se cargan en Vercel (Settings → Domains).
-- Armar el flujo de "olvidé mi contraseña".
+
+"Olvidé mi contraseña": hecho y probado (03/12/2026). Supabase manda el mail por
+el SMTP de Resend; la plantilla "Reset Password" apunta a `/auth/confirm`.
 
 ## App
 

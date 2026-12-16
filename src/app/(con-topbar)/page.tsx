@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Dog, MapPin, Mail, LogIn, Syringe } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { nombresRegiones } from "@/lib/regiones";
 import { DirectorioClubes, type ClubDirectorio } from "@/components/directorio-clubes";
 
 export const dynamic = "force-dynamic";
@@ -14,15 +15,15 @@ export default async function Home() {
   try {
     const { data: clubesData, error } = await supabase
       .from("clubes")
-      .select("id, nombre, ciudad, regiones(nombre)")
+      .select("id, nombre, instagram, regiones(nombre)")
       .order("nombre");
     if (error) throw error;
 
     clubes = (clubesData ?? []).map((c) => ({
       id: c.id,
       nombre: c.nombre,
-      ciudad: c.ciudad,
-      region: (c.regiones as unknown as { nombre: string } | null)?.nombre ?? "",
+      instagram: c.instagram,
+      regiones: nombresRegiones(c.regiones),
     }));
   } catch (err) {
     // Ej. Supabase pausado/inalcanzable. No cortar el render de la home
@@ -32,7 +33,7 @@ export default async function Home() {
     clubesError = true;
   }
 
-  const regiones = [...new Set(clubes.map((c) => c.region))].sort();
+  const regiones = [...new Set(clubes.flatMap((c) => c.regiones))].sort();
 
   // Conteo agregado con service role: RLS oculta `duplas` a visitantes
   // anónimos a propósito (nombres de guías no son públicos), pero el

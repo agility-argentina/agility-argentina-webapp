@@ -9,15 +9,11 @@ export default async function PanelGrupoPage() {
 
   const { data: cuenta } = await supabase
     .from("cuentas")
-    .select("club_id, clubes(nombre, ciudad, regiones(nombre))")
+    .select("club_id, clubes(nombre)")
     .eq("user_id", user!.id)
     .single();
 
-  const club = cuenta?.clubes as unknown as {
-    nombre: string;
-    ciudad: string;
-    regiones: { nombre: string } | null;
-  } | null;
+  const club = cuenta?.clubes as unknown as { nombre: string } | null;
 
   const { data: duplasData } = await supabase
     .from("duplas")

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/(con-topbar)/login/actions";
 import { AccountMenu } from "@/components/account-menu";
 import { SeccionTopbar } from "@/components/seccion-topbar";
+import { nombresRegiones } from "@/lib/regiones";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -17,15 +18,16 @@ export async function SiteHeader() {
   if (user) {
     const { data: cuenta } = await supabase
       .from("cuentas")
-      .select("rol, clubes(nombre, ciudad, regiones(nombre))")
+      .select("rol, clubes(nombre, regiones(nombre))")
       .eq("user_id", user.id)
       .single();
 
     const club = cuenta?.clubes as unknown as {
       nombre: string;
-      ciudad: string;
-      regiones: { nombre: string } | null;
+      regiones: unknown;
     } | null;
+
+    const regiones = nombresRegiones(club?.regiones);
 
     panelHref = cuenta?.rol === "admin" ? "/panel/admin" : "/panel/grupo";
     seccion =
@@ -34,7 +36,10 @@ export async function SiteHeader() {
         : club
           ? {
               titulo: club.nombre,
-              detalle: [club.ciudad, club.regiones && `Región ${club.regiones.nombre}`].filter(Boolean).join(" · "),
+              detalle:
+                regiones.length > 0
+                  ? `${regiones.length > 1 ? "Regiones" : "Región"} ${regiones.join(" y ")}`
+                  : null,
             }
           : null;
   }

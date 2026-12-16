@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin } from "lucide-react";
 
 export type ClubDirectorio = {
   id: string;
   nombre: string;
-  ciudad: string;
-  region: string;
+  instagram: string | null; // usuario, sin @
+  regiones: string[];
 };
 
 export function DirectorioClubes({
@@ -18,7 +17,7 @@ export function DirectorioClubes({
   regiones: string[];
 }) {
   const [regionActiva, setRegionActiva] = useState("todas");
-  const visibles = regionActiva === "todas" ? clubes : clubes.filter((c) => c.region === regionActiva);
+  const visibles = regionActiva === "todas" ? clubes : clubes.filter((c) => c.regiones.includes(regionActiva));
 
   return (
     <div>
@@ -76,12 +75,21 @@ export function DirectorioClubes({
               <div>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h3 className="text-[17px] text-blue-900 font-semibold">{club.nombre}</h3>
-                  <span className="text-[12px] text-slate-500">{club.region}</span>
+                  <span className="text-[12px] text-slate-500">{club.regiones.join(" · ")}</span>
                 </div>
-                <p className="mt-1 text-[13.5px] text-slate-600 inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                  {club.ciudad}
-                </p>
+                {club.instagram && (
+                  <p className="mt-1 text-[13.5px]">
+                    <a
+                      href={`https://www.instagram.com/${club.instagram}/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Instagram de ${club.nombre}: @${club.instagram}`}
+                      className="foco text-blue-700 hover:underline font-semibold"
+                    >
+                      @{club.instagram}
+                    </a>
+                  </p>
+                )}
               </div>
               <div className="sm:text-right">
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] text-emerald-700 font-semibold">
