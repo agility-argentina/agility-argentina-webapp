@@ -9,16 +9,20 @@ export default async function PanelGrupoPage() {
 
   const { data: cuenta } = await supabase
     .from("cuentas")
-    .select("club_id, clubes(nombre)")
+    .select("club_id, clubes(nombre, regiones(id, nombre))")
     .eq("user_id", user!.id)
     .single();
 
-  const club = cuenta?.clubes as unknown as { nombre: string } | null;
+  const club = cuenta?.clubes as unknown as {
+    nombre: string;
+    regiones: { id: string; nombre: string }[] | null;
+  } | null;
+  const regiones = [...(club?.regiones ?? [])].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
   const { data: duplasData } = await supabase
     .from("duplas")
     .select(
-      "id, nreg, microchip, guia_nombre, perro_nombre, grado, tamano, categoria_nota, estado, libretas_sanitarias(estado:estado_vigente, archivo_path, fecha_aplicacion, fecha_vencimiento), pedidos_nreg(estado, pedido_en, motivo_rechazo)"
+      "id, nreg, microchip, region_id, guia_nombre, perro_nombre, grado, tamano, categoria_nota, estado, libretas_sanitarias(estado:estado_vigente, archivo_path, fecha_aplicacion, fecha_vencimiento, motivo_rechazo), pedidos_nreg(estado, pedido_en, motivo_rechazo)"
     )
     .eq("club_id", cuenta?.club_id ?? "");
 
@@ -29,6 +33,7 @@ export default async function PanelGrupoPage() {
       id: d.id,
       nreg: d.nreg,
       microchip: d.microchip,
+      region_id: d.region_id,
       guia_nombre: d.guia_nombre,
       perro_nombre: d.perro_nombre,
       grado: d.grado,
@@ -50,7 +55,7 @@ export default async function PanelGrupoPage() {
       <h1 className="sr-only">{club?.nombre ?? "Panel de grupo"}</h1>
 
       <div className="max-w-[1180px] mx-auto px-5 lg:px-8 py-6">
-        <DuplasTabla duplas={duplas} />
+        <DuplasTabla duplas={duplas} regiones={regiones} />
       </div>
     </main>
   );

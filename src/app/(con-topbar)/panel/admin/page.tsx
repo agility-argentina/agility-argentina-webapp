@@ -5,26 +5,27 @@ import { VacunasPorVencer, type VacunaPorVencer } from "./vacunas-por-vencer";
 import { PedidosNumero, type PedidoNumero } from "./pedidos-numero";
 import { PendientesTabs } from "./pendientes-tabs";
 import { ordenNreg } from "@/lib/orden-nreg";
-import { nombresRegiones } from "@/lib/regiones";
 
 export default async function PanelAdminPage() {
   const supabase = await createClient();
 
   const { data: clubesData } = await supabase
     .from("clubes")
-    .select("id, nombre, regiones(nombre)")
+    .select("id, nombre")
     .order("nombre");
 
   const clubes = (clubesData ?? []).map((c) => ({
     id: c.id,
     nombre: c.nombre,
-    regiones: nombresRegiones(c.regiones),
   }));
+
+  const { data: regionesData } = await supabase.from("regiones").select("id, nombre");
+  const regionPorId = new Map((regionesData ?? []).map((r) => [r.id, r.nombre]));
 
   const { data: duplasData } = await supabase
     .from("duplas")
     .select(
-      "id, club_id, nreg, microchip, guia_nombre, guia_dni, guia_email, perro_nombre, grado, tamano, categoria_nota, estado, created_at, libretas_sanitarias(estado:estado_vigente, archivo_path, enviada_en, fecha_aplicacion, fecha_vencimiento, motivo_rechazo)"
+      "id, club_id, region_id, nreg, microchip, guia_nombre, guia_dni, guia_email, perro_nombre, grado, tamano, categoria_nota, estado, created_at, libretas_sanitarias(estado:estado_vigente, archivo_path, enviada_en, fecha_aplicacion, fecha_vencimiento, motivo_rechazo)"
     );
 
   const duplas = (duplasData ?? []).map((d) => {
@@ -80,7 +81,7 @@ export default async function PanelAdminPage() {
       grado: d.grado,
       tamano: d.tamano,
       club: clubPorId.get(d.club_id)?.nombre ?? "—",
-      region: clubPorId.get(d.club_id)?.regiones.join(", ") || "—",
+      region: regionPorId.get(d.region_id) ?? "—",
       enviada_en: d.libreta?.enviada_en ?? null,
       archivo_path: d.libreta?.archivo_path ?? null,
     }))
@@ -90,7 +91,7 @@ export default async function PanelAdminPage() {
     id: d.id,
     nreg: d.nreg,
     club: clubPorId.get(d.club_id)?.nombre ?? "—",
-    regiones: clubPorId.get(d.club_id)?.regiones ?? [],
+    region: regionPorId.get(d.region_id) ?? "—",
     perro_nombre: d.perro_nombre,
     guia_nombre: d.guia_nombre,
     grado: d.grado,
@@ -105,13 +106,14 @@ export default async function PanelAdminPage() {
     libreta: d.libreta,
   }));
 
-  const regionesUnicas = [...new Set(clubes.flatMap((c) => c.regiones))].sort();
+  const regionesUnicas = [...new Set(perros.map((p) => p.region))].sort();
 
   const totalDuplas = duplas.length;
   const pendientes = solicitudes.length;
   // Primero las que vencen antes; las que no tienen fecha cargada, al final.
+  // Los perros dados de baja no compiten, así que no cuentan.
   const vacunas: VacunaPorVencer[] = duplas
-    .filter((d) => d.libreta?.estado === "vencida" || d.libreta?.estado === "porvencer")
+    .filter((d) => d.estado === "activa" && (d.libreta?.estado === "vencida" || d.libreta?.estado === "porvencer"))
     .map((d) => ({
       duplaId: d.id,
       perro_nombre: d.perro_nombre,

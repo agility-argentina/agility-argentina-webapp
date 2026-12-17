@@ -11,7 +11,7 @@ export type PerroFila = {
   id: string;
   nreg: string | null;
   club: string;
-  regiones: string[];
+  region: string;
   perro_nombre: string;
   guia_nombre: string;
   grado: string;
@@ -48,7 +48,7 @@ export function TodosLosPerros({ perros, regiones }: { perros: PerroFila[]; regi
   const visibles = useMemo(
     () =>
       perros.filter((p) => {
-        if (filtroRegion !== "todas" && !p.regiones.includes(filtroRegion)) return false;
+        if (filtroRegion !== "todas" && p.region !== filtroRegion) return false;
         if (!mostrarInactivas && p.estado !== "activa") return false;
         return true;
       }),
@@ -69,13 +69,7 @@ export function TodosLosPerros({ perros, regiones }: { perros: PerroFila[]; regi
         filterValueGetter: (p) => (p.data?.nreg ? Number(p.data.nreg) : null),
       },
       { field: "club", headerName: "Club", flex: 1, minWidth: 150 },
-      {
-        colId: "region",
-        headerName: "Región",
-        width: 150,
-        valueGetter: (p) => p.data?.regiones.join(", ") || "—",
-        cellClass: "text-slate-600",
-      },
+      { field: "region", headerName: "Región", width: 150, cellClass: "text-slate-600" },
       {
         field: "perro_nombre",
         headerName: "Perro",

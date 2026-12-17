@@ -41,15 +41,39 @@ export async function guardarDupla(formData: FormData) {
   // maneja la comisión, así que en una edición se ignora.
   const nreg = grado === "G0" ? null : String(formData.get("nreg") ?? "").trim() || null;
   const microchip = String(formData.get("microchip") ?? "").trim() || null;
+  // Con una sola región viene fija desde el formulario. La base verifica que
+  // sea una región del club (duplas_region_del_club).
+  const region_id = String(formData.get("region_id") ?? "").trim();
 
   if (!guia_nombre || !perro_nombre) {
     return { error: "Faltan el nombre del guía y el del perro." };
   }
+  if (!region_id) return { error: "Elegí la región por la que corre la dupla." };
   if (grado !== "G0" && !microchip) {
     return { error: "Para G1, G2 y G3 hace falta el microchip del perro." };
   }
   if (!duplaId && grado !== "G0" && !nreg) {
     return { error: "Para dar de alta un perro de G1, G2 o G3 hace falta su número de registro." };
+  }
+
+  // Fechas de la antirrábica sin archivo nuevo: se guardan sobre la libreta
+  // ya cargada. Sin libreta, hace falta el comprobante.
+  const hayArchivo = Boolean(archivo && archivo.size > 0);
+  let actualizarFechas = false;
+  if (!hayArchivo) {
+    const { data: libretaActual } = duplaId
+      ? await supabase
+          .from("libretas_sanitarias")
+          .select("fecha_aplicacion, fecha_vencimiento")
+          .eq("dupla_id", String(duplaId))
+          .maybeSingle()
+      : { data: null };
+    actualizarFechas =
+      fecha_aplicacion !== (libretaActual?.fecha_aplicacion ?? null) ||
+      fecha_vencimiento !== (libretaActual?.fecha_vencimiento ?? null);
+    if (actualizarFechas && !libretaActual) {
+      return { error: "Para cargar las fechas de la antirrábica, subí también el comprobante de la libreta." };
+    }
   }
 
   // Si se pide el número, se validan los requisitos antes de guardar nada,
@@ -70,9 +94,13 @@ export async function guardarDupla(formData: FormData) {
     }
   }
 
-  const campos = { guia_nombre, perro_nombre, grado: pedirNumero ? "G0" : grado, tamano, microchip };
+  const campos = { guia_nombre, perro_nombre, region_id, grado: pedirNumero ? "G0" : grado, tamano, microchip };
   const mensajeError = (error: { code?: string; message: string } | null, porDefecto: string) =>
-    error?.code === "23505" ? `El número de registro ${nreg} ya está cargado en otro perro.` : (error?.message ?? porDefecto);
+    error?.code === "23505"
+      ? `El número de registro ${nreg} ya está cargado en otro perro.`
+      : error?.code === "23503"
+        ? "La región elegida no es una de las del club."
+        : (error?.message ?? porDefecto);
 
   let duplaGuardada: { id: string };
 
@@ -95,7 +123,7 @@ export async function guardarDupla(formData: FormData) {
     duplaGuardada = data;
   }
 
-  if (archivo && archivo.size > 0) {
+  if (hayArchivo && archivo) {
     const extension = archivo.name.split(".").pop() ?? "bin";
     const path = `${clubId}/${duplaGuardada.id}/${Date.now()}.${extension}`;
 
@@ -119,9 +147,18 @@ export async function guardarDupla(formData: FormData) {
       { onConflict: "dupla_id" }
     );
     if (libretaError) return { error: libretaError.message };
+  } else if (actualizarFechas) {
+    const { error: fechasError } = await supabase
+      .from("libretas_sanitarias")
+      .update({ fecha_aplicacion, fecha_vencimiento })
+      .eq("dupla_id", duplaGuardada.id);
+    if (fechasError) return { error: fechasError.message };
   }
 
+  // Lo que el club cambia en la libreta vuelve a "pendiente" (trigger
+  // libreta_cambio_del_club), así que aparece para revisar en el panel admin.
   revalidatePath("/panel/grupo");
+  if (hayArchivo || actualizarFechas) revalidatePath("/panel/admin");
 
   if (pedirNumero) {
     // Los requisitos (dupla activa, microchip, sin pedido en trámite) los

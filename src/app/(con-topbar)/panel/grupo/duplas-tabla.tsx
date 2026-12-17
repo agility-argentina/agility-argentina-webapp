@@ -12,6 +12,7 @@ export type DuplaConLibreta = {
   id: string;
   nreg: string | null;
   microchip: string | null;
+  region_id: string;
   guia_nombre: string;
   perro_nombre: string;
   grado: string;
@@ -23,6 +24,7 @@ export type DuplaConLibreta = {
     archivo_path: string | null;
     fecha_aplicacion: string | null;
     fecha_vencimiento: string | null;
+    motivo_rechazo: string | null;
   } | null;
   pedido: {
     estado: "pendiente" | "asignado" | "rechazado";
@@ -77,6 +79,36 @@ function CeldaNreg({ data: d }: ICellRendererParams<DuplaConLibreta>) {
           className="foco block text-[11.5px] font-semibold text-rose-700 hover:underline mt-0.5"
         >
           Pedido rechazado
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CeldaLibreta({ data: d }: ICellRendererParams<DuplaConLibreta>) {
+  const acciones = useContext(AccionesContext)!;
+  if (!d) return null;
+  const libreta = LIBRETA[d.libreta?.estado ?? "sinlibreta"];
+  const motivo = d.libreta?.estado === "sinvalidar" ? d.libreta.motivo_rechazo : null;
+  return (
+    <div className="leading-tight py-2">
+      <span
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ring-1 ${libreta.clase} text-[12px] font-semibold leading-none`}
+      >
+        <span className={`w-1.5 h-1.5 rounded-full ${libreta.punto}`} />
+        {libreta.texto}
+      </span>
+      {motivo && (
+        <button
+          type="button"
+          onClick={() =>
+            acciones.avisar(
+              `El CEA no validó la libreta de ${d.perro_nombre}: ${motivo}. Subí un comprobante nuevo desde Editar.`
+            )
+          }
+          className="foco block text-[11.5px] font-semibold text-rose-700 hover:underline mt-1"
+        >
+          Ver motivo
         </button>
       )}
     </div>
@@ -151,18 +183,9 @@ const COLUMNAS: ColDef<DuplaConLibreta>[] = [
     colId: "libreta",
     headerName: "Libreta sanitaria",
     width: 180,
+    autoHeight: true,
     valueGetter: (p) => (p.data ? textoLibreta(p.data) : ""),
-    cellRenderer: (p: ICellRendererParams<DuplaConLibreta>) => {
-      const libreta = LIBRETA[p.data?.libreta?.estado ?? "sinlibreta"];
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ring-1 ${libreta.clase} text-[12px] font-semibold leading-none`}
-        >
-          <span className={`w-1.5 h-1.5 rounded-full ${libreta.punto}`} />
-          {libreta.texto}
-        </span>
-      );
-    },
+    cellRenderer: CeldaLibreta,
   },
   {
     colId: "estado",
@@ -192,7 +215,22 @@ const COLUMNAS: ColDef<DuplaConLibreta>[] = [
   },
 ];
 
-export function DuplasTabla({ duplas }: { duplas: DuplaConLibreta[] }) {
+export type RegionClub = { id: string; nombre: string };
+
+export function DuplasTabla({ duplas, regiones }: { duplas: DuplaConLibreta[]; regiones: RegionClub[] }) {
+  // La columna de región solo hace falta en clubes con más de una (SD).
+  const columnas = useMemo<ColDef<DuplaConLibreta>[]>(() => {
+    if (regiones.length < 2) return COLUMNAS;
+    const nombre = new Map(regiones.map((r) => [r.id, r.nombre]));
+    const region: ColDef<DuplaConLibreta> = {
+      colId: "region",
+      headerName: "Región",
+      width: 130,
+      valueGetter: (p) => (p.data ? (nombre.get(p.data.region_id) ?? "—") : ""),
+      cellClass: "text-slate-600",
+    };
+    return [...COLUMNAS.slice(0, 2), region, ...COLUMNAS.slice(2)];
+  }, [regiones]);
   const [modal, setModal] = useState<"cerrado" | "nueva" | DuplaConLibreta>("cerrado");
   const [cargandoLibreta, setCargandoLibreta] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; tipo: "error" | "info" } | null>(null);
@@ -202,7 +240,9 @@ export function DuplasTabla({ duplas }: { duplas: DuplaConLibreta[] }) {
   const [filtroLibreta, setFiltroLibreta] = useState<"todas" | keyof typeof LIBRETA>("todas");
 
   const activas = duplas.filter((d) => d.estado === "activa").length;
-  const aResolver = duplas.filter((d) => d.libreta?.estado === "porvencer" || d.libreta?.estado === "vencida").length;
+  const aResolver = duplas.filter(
+    (d) => d.estado === "activa" && (d.libreta?.estado === "porvencer" || d.libreta?.estado === "vencida")
+  ).length;
 
   const visibles = useMemo(
     () =>
@@ -309,7 +349,7 @@ export function DuplasTabla({ duplas }: { duplas: DuplaConLibreta[] }) {
           theme={temaGrilla}
           localeText={textosGrilla}
           rowData={visibles}
-          columnDefs={COLUMNAS}
+          columnDefs={columnas}
           defaultColDef={{ sortable: true, resizable: true, filter: true }}
           getRowId={(p) => p.data.id}
           quickFilterText={busqueda}
@@ -330,7 +370,7 @@ export function DuplasTabla({ duplas }: { duplas: DuplaConLibreta[] }) {
       </p>
 
       {modal !== "cerrado" && (
-        <DuplaModal dupla={modal === "nueva" ? null : modal} onClose={() => setModal("cerrado")} />
+        <DuplaModal dupla={modal === "nueva" ? null : modal} regiones={regiones} onClose={() => setModal("cerrado")} />
       )}
     </div>
   );
