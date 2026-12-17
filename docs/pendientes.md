@@ -34,9 +34,63 @@ Falta:
 "Olvidé mi contraseña": hecho y probado (03/12/2026). Supabase manda el mail por
 el SMTP de Resend; la plantilla "Reset Password" apunta a `/auth/confirm`.
 
-## App
+## App: funcionalidades
 
-- Mostrar un error cuando falla una consulta en los paneles, en vez de quedar vacíos.
+Ordenadas por prioridad. Las marcadas con "Reglamento" salen de los artículos 54
+y 55, que la federación se compromete a cumplir. La revisión es del 16/12/2026.
+
+### 1. Arreglos antes de dar cuentas a los grupos
+- Un grupo puede aprobarse su propia libreta: la web no lo ofrece, pero la
+  política de `libretas_sanitarias` le deja cambiar `estado`. Que solo el admin
+  pueda tocar estado, revisión y motivo de rechazo.
+- Corregir solo las fechas de la antirrábica sin subir otro archivo no se guarda
+  y no avisa (`guardarDupla` las guarda solo junto con el archivo).
+- Cuando el CEA rechaza una libreta, el grupo ve "Sin validar" pero no el motivo.
+- "Vacunas por vencer" del admin incluye perros dados de baja.
+
+### 2. Gestión de duplas (Reglamento 54.1 y 54.5)
+- Que el grupo pueda dar de baja y reactivar un perro: hoy no hay cómo, y el
+  reglamento pide los datos siempre actualizados.
+- Alta de un perro nuevo que pide el Número de Agility en el mismo paso. Hoy hay
+  que cargarlo en G0 y después editarlo a G1.
 - Que el admin pueda corregir un nº de registro mal cargado (desde el modal "Ver").
-- Libretas aprobadas sin fecha de vencimiento nunca vencen: definir si deberían
-  mostrarse como "sin validar".
+- Mostrar un error cuando falla una consulta en los paneles, en vez de quedar vacíos.
+
+### 3. Cuentas de representantes (Reglamento 54.1 y 55)
+- Una sola cuenta por grupo (hoy la base permite varias) y guardar quién es el
+  representante (nombre, mail; art. 5 inc. j).
+- Crear las cuentas de los 11 grupos que faltan: hace falta el mail de cada
+  representante. Revisar el script `provision-test-accounts.mjs` para esto.
+- Cambio de representante sin perder los datos del grupo.
+- Apagar el registro abierto de Supabase ("Allow new users to sign up").
+
+### 4. Vacunas (Reglamento 54.2, art. 11.3)
+- Hacer obligatorios el comprobante y el vencimiento (hoy se puede guardar sin).
+- Definir qué pasa con las aprobadas sin vencimiento, que nunca vencen.
+- Falta el art. 11.3: si exige otras vacunas además de la antirrábica, hay que
+  poder cargar varias por perro.
+- Una libreta nueva pendiente de revisión reemplaza a la anterior vigente.
+
+### 5. Avisos por mail (Reglamento 54.3)
+- Mail al representante cuando una vacuna está por vencer y cuando venció.
+  Resend (el SMTP ya está configurado en Supabase) + cron diario de Vercel, el
+  mismo que evita que Supabase se pause.
+- Activar el botón "Enviar recordatorio a los clubes involucrados" del admin.
+
+### 6. Declaración Jurada de Salud (Reglamento 54.2, art. 43)
+- No existe. Es por integrante del grupo, no por perro: hoy el guía es solo un
+  nombre dentro de cada dupla.
+- A definir: si se sube firmada o se completa en la web, cada cuánto se renueva
+  y quién la puede ver (son datos de salud).
+
+### 7. Grupos en falta (Reglamento 54.4)
+- Vista del CEA con los grupos en falta: vacunas o DDJJ vencidas, y perros sin
+  comprobante cargado.
+- A definir: si hay días de gracia y si el apercibimiento lo envía la web.
+
+### 8. Pase de grado
+- A definir con la federación. En el panel admin ya está la pestaña "Próximamente".
+
+### Pendiente de la federación
+- Artículos 5 inc. j, 11.2, 11.3 y 43.
+- Plazo del 54.4, formato y renovación de la DDJJ, quién envía el apercibimiento.
